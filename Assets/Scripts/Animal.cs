@@ -46,6 +46,7 @@ public abstract class Animal<T> : GridEntity where T : Food
 
     private bool resting;
     private bool dead;
+    private bool aquatic;
 
     private EventFSM<AnimalInput> fsm;
     private State<AnimalInput> idleState;
