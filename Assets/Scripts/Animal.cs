@@ -686,10 +686,5 @@ public abstract class Animal<T> : GridEntity where T : Food
                 currentThirst +
                 waterRecoverySpeed * Time.deltaTime);
         }
-        else if (fsm.Current == restState &&
-                 other.GetComponent<Shelter>() != null)
-        {
-            resting = true;
-        }
     }
 }
