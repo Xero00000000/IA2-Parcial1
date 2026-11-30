@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3795507909528677895}
   - component: {fileID: 7163131910144446607}
   - component: {fileID: 7649173022594528524}
+  - component: {fileID: 3982197736459206657}
   m_Layer: 0
   m_Name: Crocodile
   m_TagString: Untagged
@@ -58,7 +59,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
@@ -84,12 +85,12 @@ MonoBehaviour:
   currentEnergy: 150
   hungerDrainSpeed: 5
   thirstDrainSpeed: 1
-  energyDrainSpeed: 30
+  energyDrainSpeed: 3
   needsThreshold: 25
   biteSize: 5
   aquatic: 1
   targetGrid: {fileID: 0}
-  detectionRadius: 40
+  detectionRadius: 80
   maxWalkSpeed: 30
   stoppingDistance: 0.25
   waterRecoverySpeed: 50
@@ -197,3 +198,28 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 402115c6d9c354a46a0a560c6cea7781, type: 3}
   m_PrefabInstance: {fileID: 4428401697927707830}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3982197736459206657
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8787818617914220376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 688c47949ff9457d86d83e2bb58f1944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idleEnter: {fileID: 8300000, guid: 71cd841113f840ca910e61b6171d1e28, type: 3}
+  seekFoodEnter: {fileID: 8300000, guid: 39c2a07c26944b269600c07b5a21b75f, type: 3}
+  seekWaterEnter: {fileID: 8300000, guid: da17915524df4ed7a34c6263da9a1c76, type: 3}
+  seekRestEnter: {fileID: 8300000, guid: 94fcd656fd1e476bb6060b00fffc7b84, type: 3}
+  eat: {fileID: 8300000, guid: 0b4c0b1c3f3f4aaebcdb2fa5ae3ec50a, type: 3}
+  drink: {fileID: 8300000, guid: ccc0a8af220c4a3e8958295cf715678c, type: 3}
+  sleep: {fileID: 8300000, guid: cb326d2d8aef421aac13d0b60780022e, type: 3}
+  die: {fileID: 8300000, guid: f2841d14caff45189b98c45650cc4b3e, type: 3}
+  volume: 0.8
+  pitchVariation: 0.1
+  spatialBlend: 0
+  drinkInterval: 1
+  sleepInterval: 2.5

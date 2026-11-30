@@ -53,8 +53,34 @@ public class SpatialGrid : MonoBehaviour
                      .Select(child => child.GetComponent<GridEntity>())
                      .Where(entity => entity != null))
         {
-            entity.OnMove += UpdateEntity;
-            UpdateEntity(entity);
+            Register(entity);
+        }
+    }
+
+    private readonly HashSet<GridEntity> registered = new HashSet<GridEntity>();
+
+    public void Register(GridEntity entity)
+    {
+        if (entity == null || buckets == null || !registered.Add(entity))
+            return;
+
+        entity.OnMove += UpdateEntity;
+        UpdateEntity(entity);
+    }
+
+    public void Unregister(GridEntity entity)
+    {
+        if (entity == null || !registered.Remove(entity))
+            return;
+
+        entity.OnMove -= UpdateEntity;
+
+        if (lastPositions.TryGetValue(entity, out var cell))
+        {
+            if (IsInsideGrid(cell))
+                buckets[cell.Item1, cell.Item2].Remove(entity);
+
+            lastPositions.Remove(entity);
         }
     }
 
@@ -191,7 +217,7 @@ public class SpatialGrid : MonoBehaviour
             .Count(entity =>
                 entity != null &&
                 entity != ignore &&
-                entity is Animal<Grass> or Animal<Food>);
+                entity is IGridAnimal);
 
         return animalCount >= congestedAnimalCount;
     }
@@ -269,12 +295,10 @@ public class SpatialGrid : MonoBehaviour
 
     private void OnDestroy()
     {
-        foreach (var entity in RecursiveWalker(transform)
-                     .Select(child => child.GetComponent<GridEntity>())
-                     .Where(entity => entity != null))
-        {
+        foreach (var entity in registered.Where(entity => entity != null))
             entity.OnMove -= UpdateEntity;
-        }
+
+        registered.Clear();
     }
 
     private static IEnumerable<Transform> RecursiveWalker(Transform parent)

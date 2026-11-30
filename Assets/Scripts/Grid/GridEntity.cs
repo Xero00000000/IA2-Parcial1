@@ -8,10 +8,26 @@ public class GridEntity : MonoBehaviour
     public Vector3 velocity = Vector3.zero;
     public bool onGrid;
     private Renderer _rend;
+    private SpatialGrid _grid;
 
     protected virtual void Awake()
     {
         _rend = GetComponent<Renderer>();
+    }
+
+    // Cada entidad se registra sola en la grilla, sin importar si es hija del objeto Grid
+    protected virtual void Start()
+    {
+        _grid = FindFirstObjectByType<SpatialGrid>();
+
+        if (_grid != null)
+            _grid.Register(this);
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (_grid != null)
+            _grid.Unregister(this);
     }
 
     protected virtual void Update()

@@ -9,8 +9,14 @@ namespace IA2
 		private State<T> current;
 		public State<T> any;
 
-		public EventFSM(State<T> initial)
+		// Para identificar en la consola a que objeto pertenece esta FSM
+		private readonly string ownerName;
+		private readonly UnityEngine.Object context;
+
+		public EventFSM(State<T> initial, string ownerName = null, UnityEngine.Object context = null)
 		{
+			this.ownerName = ownerName;
+			this.context = context;
 			current = initial;
 			current.Enter(default(T));
 			this.any = any != null ? any : new State<T>("<any>");
@@ -24,7 +30,7 @@ namespace IA2
 			if (current.CheckInput(input, out newState) || any.CheckInput(input, out newState))
 			{
 				current.Exit(input);
-				Debug.Log("FSM state: " + current.Name + "---" + input + "---> " + newState.Name);
+				Debug.Log("[" + (ownerName ?? "FSM") + "] " + current.Name + " ---" + input + "---> " + newState.Name, context);
 				current = newState;
 				current.Enter(input);
 				return true;

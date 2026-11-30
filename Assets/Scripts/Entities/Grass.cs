@@ -7,9 +7,12 @@ public class Grass : Food
     [SerializeField] private GameObject eaten;
     [SerializeField] private float growthTime;
     public bool nommed = false;
+    private int maxServings;
 
-    public void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+        maxServings = servings;
         grown.SetActive(true);
         eaten.SetActive(false);
     }
@@ -29,6 +32,7 @@ public class Grass : Food
         
         grown.SetActive(true);
         eaten.SetActive(false);
+        servings = maxServings;
         nommed = false;
     }
 }

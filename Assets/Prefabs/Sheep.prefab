@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5054047372656005995}
   - component: {fileID: 2582892469454825995}
   - component: {fileID: 103132402283240540}
+  - component: {fileID: 3169689097901178881}
   m_Layer: 0
   m_Name: Sheep
   m_TagString: Untagged
@@ -59,7 +60,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
@@ -105,7 +106,7 @@ MonoBehaviour:
   currentThirst: 100
   currentEnergy: 100
   hungerDrainSpeed: 5
-  thirstDrainSpeed: 15
+  thirstDrainSpeed: 5
   energyDrainSpeed: 1.5
   needsThreshold: 25
   biteSize: 1
@@ -118,6 +119,8 @@ MonoBehaviour:
   restRecoverySpeed: 15
   pathRepathInterval: 0.35
   resourceSearchInterval: 0.35
+  eatInterval: 0.5
+  eatDistance: 2
 --- !u!114 &103132402283240540
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -131,7 +134,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   servings: 2
-  filling: 1
+  filling: 25
+--- !u!114 &3169689097901178881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 883061273018923736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 688c47949ff9457d86d83e2bb58f1944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idleEnter: {fileID: 8300000, guid: 21fb55e4086ebf845a909d715797d6e3, type: 3}
+  seekFoodEnter: {fileID: 8300000, guid: 1d17f499760e07342a95899a3709eb5c, type: 3}
+  seekWaterEnter: {fileID: 8300000, guid: 2ac4e3aa5a8c7544ab2bd1b068b92424, type: 3}
+  seekRestEnter: {fileID: 8300000, guid: 17892d716a1bccb4697738ab6a6b4869, type: 3}
+  eat: {fileID: 8300000, guid: 7853c1150a31e414cbc4f15319b1fa8a, type: 3}
+  drink: {fileID: 8300000, guid: 8eab89ebe89131b4aa89506eb382779d, type: 3}
+  sleep: {fileID: 8300000, guid: 6e608fb61cbf09a4db504c1df26f8218, type: 3}
+  die: {fileID: 8300000, guid: 2b10b891afe5a1043a23f257eed3eeb8, type: 3}
+  volume: 0.385
+  pitchVariation: 0.1
+  spatialBlend: 0
+  drinkInterval: 1
+  sleepInterval: 2.5
 --- !u!1001 &4924155336328567348
 PrefabInstance:
   m_ObjectHideFlags: 0
