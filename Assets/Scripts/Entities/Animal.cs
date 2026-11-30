@@ -4,7 +4,11 @@ using System.Linq;
 using UnityEngine;
 using IA2;
 
-public abstract class Animal<T> : GridEntity where T : Food
+public interface IGridAnimal
+{
+}
+
+public abstract class Animal<T> : GridEntity, IGridAnimal where T : Food
 {
     private enum AnimalInput
     {
@@ -28,7 +32,7 @@ public abstract class Animal<T> : GridEntity where T : Food
     [SerializeField] private float needsThreshold = 4f;
     [SerializeField] private int biteSize = 1;
 
-    [Header("Grid movement")]
+    [Header("Grid Movement")]
     [SerializeField] private SpatialGrid targetGrid;
     [SerializeField] private bool aquatic;
     [SerializeField] private float detectionRadius = 40f;
@@ -206,12 +210,13 @@ public abstract class Animal<T> : GridEntity where T : Food
             transform.position + extent,
             position =>
             {
-                Vector3 offset = position - transform.position;
+                Vector3 offset =
+                    position - transform.position;
+
                 offset.y = 0f;
 
                 return offset.sqrMagnitude
-                    <= detectionRadius * detectionRadius &&
-                    IsWalkable(CellAt(position));
+                    <= detectionRadius * detectionRadius;
             });
     }
 
@@ -240,7 +245,9 @@ public abstract class Animal<T> : GridEntity where T : Food
         Vector2Int start = CellAt(transform.position);
         int shortestLength = int.MaxValue;
 
-        for (int row = 0; row < targetGrid.height; row++)
+        for (int row = 0;
+             row < targetGrid.height;
+             row++)
         {
             for (int column = 0;
                  column < targetGrid.width;
@@ -254,24 +261,39 @@ public abstract class Animal<T> : GridEntity where T : Food
                     continue;
                 }
 
-                Vector2Int candidate =
+                Vector2Int waterCell =
                     new Vector2Int(column, row);
 
-                bool allowWaterTraversal = !aquatic;
+                IEnumerable<Vector2Int> candidates =
+                    aquatic
+                        ? new[] { waterCell }
+                        : Enumerable.Range(-1, 3)
+                            .SelectMany(x =>
+                                Enumerable.Range(-1, 3)
+                                    .Select(y =>
+                                        new Vector2Int(
+                                            waterCell.x + x,
+                                            waterCell.y + y)))
+                            .Where(IsEarth);
 
-                if (!TryBuildPath(
-                        start,
-                        candidate,
-                        out List<Vector2Int> candidatePath,
-                        allowWaterTraversal))
+                foreach (Vector2Int candidate in candidates)
                 {
-                    continue;
-                }
+                    if (!TryBuildPath(
+                            start,
+                            candidate,
+                            out List<Vector2Int> candidatePath,
+                            !aquatic))
+                    {
+                        continue;
+                    }
 
-                if (candidatePath.Count < shortestLength)
-                {
-                    shortestLength = candidatePath.Count;
-                    waterTarget = candidate;
+                    if (candidatePath.Count < shortestLength)
+                    {
+                        shortestLength =
+                            candidatePath.Count;
+
+                        waterTarget = candidate;
+                    }
                 }
             }
         }
@@ -287,7 +309,9 @@ public abstract class Animal<T> : GridEntity where T : Food
         Vector2Int start = CellAt(transform.position);
         int shortestLength = int.MaxValue;
 
-        for (int row = 0; row < targetGrid.height; row++)
+        for (int row = 0;
+             row < targetGrid.height;
+             row++)
         {
             for (int column = 0;
                  column < targetGrid.width;
@@ -299,7 +323,7 @@ public abstract class Animal<T> : GridEntity where T : Food
                 if (!IsWalkable(candidate))
                     continue;
 
-                if (targetGrid.IsCellOccupied(
+                if (targetGrid.IsCellCongested(
                         column,
                         row,
                         this))
@@ -318,7 +342,9 @@ public abstract class Animal<T> : GridEntity where T : Food
 
                 if (candidatePath.Count < shortestLength)
                 {
-                    shortestLength = candidatePath.Count;
+                    shortestLength =
+                        candidatePath.Count;
+
                     restTarget = candidate;
                 }
             }
@@ -351,7 +377,8 @@ public abstract class Animal<T> : GridEntity where T : Food
             return;
         }
 
-        Vector2Int current = CellAt(transform.position);
+        Vector2Int current =
+            CellAt(transform.position);
 
         if (current == waterTarget.Value)
         {
@@ -377,13 +404,13 @@ public abstract class Animal<T> : GridEntity where T : Food
             return;
         }
 
-        Vector2Int current = CellAt(transform.position);
+        Vector2Int current =
+            CellAt(transform.position);
 
         if (current == restTarget.Value)
         {
             velocity = Vector3.zero;
             resting = true;
-
             currentEnergy = Mathf.Min(
                 maxEnergy,
                 currentEnergy +
@@ -403,7 +430,8 @@ public abstract class Animal<T> : GridEntity where T : Food
             return;
         }
 
-        Vector2Int current = CellAt(transform.position);
+        Vector2Int current =
+            CellAt(transform.position);
 
         if (!IsWalkable(current))
         {
@@ -411,9 +439,10 @@ public abstract class Animal<T> : GridEntity where T : Food
             return;
         }
 
-        if (path.Count == 0 || pathIndex >= path.Count)
+        if (path.Count == 0 ||
+            pathIndex >= path.Count)
         {
-            var walkableCells =
+            var candidates =
                 new List<Vector2Int>();
 
             for (int row = 0;
@@ -425,24 +454,36 @@ public abstract class Animal<T> : GridEntity where T : Food
                      column++)
                 {
                     Vector2Int cell =
-                        new Vector2Int(column, row);
+                        new Vector2Int(
+                            column,
+                            row);
 
-                    if (IsWalkable(cell))
-                        walkableCells.Add(cell);
+                    if (!IsWalkable(cell))
+                        continue;
+
+                    if (targetGrid.IsCellCongested(
+                            column,
+                            row,
+                            this))
+                    {
+                        continue;
+                    }
+
+                    candidates.Add(cell);
                 }
             }
 
-            if (walkableCells.Count == 0)
+            if (candidates.Count == 0)
             {
                 velocity = Vector3.zero;
                 return;
             }
 
             Vector2Int randomCell =
-                walkableCells[
+                candidates[
                     UnityEngine.Random.Range(
                         0,
-                        walkableCells.Count)];
+                        candidates.Count)];
 
             MoveToCell(randomCell, false);
         }
@@ -454,7 +495,7 @@ public abstract class Animal<T> : GridEntity where T : Food
 
     private void MoveToWorldPosition(
         Vector3 position,
-        bool allowWaterTraversal)
+        bool allowWater)
     {
         if (targetGrid == null)
         {
@@ -464,36 +505,25 @@ public abstract class Animal<T> : GridEntity where T : Food
 
         MoveToCell(
             CellAt(position),
-            allowWaterTraversal);
+            allowWater);
     }
 
     private void MoveToCell(
         Vector2Int goal,
-        bool allowWaterTraversal)
+        bool allowWater)
     {
-        Vector2Int current = CellAt(transform.position);
+        Vector2Int current =
+            CellAt(transform.position);
 
-        if (allowWaterTraversal)
+        if (!IsTraversable(
+                current,
+                allowWater) ||
+            !IsTraversable(
+                goal,
+                allowWater))
         {
-            if (!IsReachableCell(
-                    current,
-                    allowWaterTraversal) ||
-                !IsReachableCell(
-                    goal,
-                    allowWaterTraversal))
-            {
-                velocity = Vector3.zero;
-                return;
-            }
-        }
-        else
-        {
-            if (!IsWalkable(current) ||
-                !IsWalkable(goal))
-            {
-                velocity = Vector3.zero;
-                return;
-            }
+            velocity = Vector3.zero;
+            return;
         }
 
         if (pathGoal != goal ||
@@ -504,7 +534,7 @@ public abstract class Animal<T> : GridEntity where T : Food
                     current,
                     goal,
                     out List<Vector2Int> newPath,
-                    allowWaterTraversal))
+                    allowWater))
             {
                 velocity = Vector3.zero;
                 return;
@@ -521,7 +551,8 @@ public abstract class Animal<T> : GridEntity where T : Food
 
     private void FollowPath()
     {
-        Vector2Int current = CellAt(transform.position);
+        Vector2Int current =
+            CellAt(transform.position);
 
         while (pathIndex < path.Count &&
                path[pathIndex] == current)
@@ -547,7 +578,8 @@ public abstract class Animal<T> : GridEntity where T : Food
         direction.y = 0f;
 
         if (direction.sqrMagnitude
-            <= stoppingDistance * stoppingDistance)
+            <= stoppingDistance *
+               stoppingDistance)
         {
             pathIndex++;
             velocity = Vector3.zero;
@@ -567,7 +599,7 @@ public abstract class Animal<T> : GridEntity where T : Food
         Vector2Int start,
         Vector2Int goal,
         out List<Vector2Int> result,
-        bool allowWaterTraversal)
+        bool allowWater)
     {
         result = new List<Vector2Int>();
 
@@ -579,12 +611,12 @@ public abstract class Animal<T> : GridEntity where T : Food
             return false;
         }
 
-        if (!IsReachableCell(
+        if (!IsTraversable(
                 start,
-                allowWaterTraversal) ||
-            !IsReachableCell(
+                allowWater) ||
+            !IsTraversable(
                 goal,
-                allowWaterTraversal))
+                allowWater))
         {
             return false;
         }
@@ -593,7 +625,8 @@ public abstract class Animal<T> : GridEntity where T : Food
             new Queue<Vector2Int>();
 
         var previous =
-            new Dictionary<Vector2Int, Vector2Int>();
+            new Dictionary<Vector2Int,
+                Vector2Int>();
 
         var visited =
             new HashSet<Vector2Int>
@@ -627,9 +660,18 @@ public abstract class Animal<T> : GridEntity where T : Food
                 if (visited.Contains(next))
                     continue;
 
-                if (!IsReachableCell(
+                if (!IsTraversable(
                         next,
-                        allowWaterTraversal))
+                        allowWater))
+                {
+                    continue;
+                }
+
+                if (targetGrid.IsCellCongested(
+                        next.x,
+                        next.y,
+                        this) &&
+                    next != goal)
                 {
                     continue;
                 }
@@ -656,14 +698,12 @@ public abstract class Animal<T> : GridEntity where T : Food
         return true;
     }
 
-    private bool IsReachableCell(
+    private bool IsTraversable(
         Vector2Int cell,
-        bool allowWaterTraversal)
+        bool allowWater)
     {
-        if (targetGrid == null)
-            return false;
-
-        if (!targetGrid.IsInsideGrid(
+        if (targetGrid == null ||
+            !targetGrid.IsInsideGrid(
                 cell.x,
                 cell.y))
         {
@@ -673,18 +713,20 @@ public abstract class Animal<T> : GridEntity where T : Food
         if (aquatic)
             return IsWater(cell);
 
-        if (allowWaterTraversal)
+        if (allowWater)
             return IsEarth(cell) || IsWater(cell);
 
         return IsEarth(cell);
     }
 
-    private Vector2Int CellAt(Vector3 position)
+    private Vector2Int CellAt(
+        Vector3 position)
     {
         if (targetGrid == null)
             return new Vector2Int(-1, -1);
 
-        return targetGrid.GetCellCoordinates(position);
+        return targetGrid.GetCellCoordinates(
+            position);
     }
 
     private bool IsWalkable(Vector2Int cell)
@@ -697,9 +739,6 @@ public abstract class Animal<T> : GridEntity where T : Food
     private bool IsEarth(Vector2Int cell)
     {
         return targetGrid != null &&
-            targetGrid.IsInsideGrid(
-                cell.x,
-                cell.y) &&
             targetGrid.IsCellType(
                 cell.x,
                 cell.y,
@@ -709,22 +748,10 @@ public abstract class Animal<T> : GridEntity where T : Food
     private bool IsWater(Vector2Int cell)
     {
         return targetGrid != null &&
-            targetGrid.IsInsideGrid(
-                cell.x,
-                cell.y) &&
             targetGrid.IsCellType(
                 cell.x,
                 cell.y,
                 SpatialGrid.CellType.Water);
-    }
-
-    private static float FlatDistance(
-        Vector3 a,
-        Vector3 b)
-    {
-        a.y = 0f;
-        b.y = 0f;
-        return Vector3.Distance(a, b);
     }
 
     public virtual void HandleNeeds()
@@ -739,14 +766,14 @@ public abstract class Animal<T> : GridEntity where T : Food
 
     public virtual void FindDestination(Vector3[] targets)
     {
-        if (targets == null || targets.Length == 0)
+        if (targets == null ||
+            targets.Length == 0)
             return;
 
         Vector3 nearest =
-            targets
-                .OrderBy(position =>
-                    (position -
-                     transform.position).sqrMagnitude)
+            targets.OrderBy(position =>
+                (position -
+                 transform.position).sqrMagnitude)
                 .First();
 
         MoveToWorldPosition(
