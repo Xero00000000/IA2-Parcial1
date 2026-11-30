@@ -25,11 +25,11 @@ public class GridEntity : MonoBehaviour
 
     protected virtual void LateUpdate()
     {
-        LateUpdate();
+        
     }
 
     protected virtual void FixedUpdate()
     {
-        FixedUpdate();
+        
     }
 }
