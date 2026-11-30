@@ -127,10 +127,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 183409586801268334, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 46d1c373424a5544a835b4403b9d432d, type: 2}
     - target: {fileID: 2397442264370342827, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_Name
       value: Grass
       objectReference: {fileID: 0}
+    - target: {fileID: 6873125442680129922, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8586de771f6533c46ae5827c007941ba, type: 2}
     - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_LocalPosition.x
       value: 77.432335
@@ -224,6 +232,54 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1771175481491537802, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ca962b1132df2d446a7d79150c303c53, type: 2}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: biteSize
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: targetGrid
+      value: 
+      objectReference: {fileID: 1330493325}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 8787818617914220376, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: m_Name
       value: Crocodile
@@ -233,40 +289,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
---- !u!1 &72530394
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 72530395}
-  m_Layer: 0
-  m_Name: Old Stuff
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &72530395
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 72530394}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.949999, y: -0.25000024, z: -0.289999}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 898577837}
-  - {fileID: 925047355}
-  - {fileID: 2135850983}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &281610351
 GameObject:
   m_ObjectHideFlags: 0
@@ -440,6 +462,50 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2424740168678875008, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1b6ccf2a202d1a34f9ff2b88e046b14b, type: 2}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: targetGrid
+      value: 
+      objectReference: {fileID: 1330493325}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -496,6 +562,50 @@ PrefabInstance:
     - target: {fileID: 960891570586908030, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2424740168678875008, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1b6ccf2a202d1a34f9ff2b88e046b14b, type: 2}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: targetGrid
+      value: 
+      objectReference: {fileID: 1330493325}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -658,6 +768,54 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1771175481491537802, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ca962b1132df2d446a7d79150c303c53, type: 2}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: biteSize
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: targetGrid
+      value: 
+      objectReference: {fileID: 1330493325}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 8787818617914220376, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: m_Name
       value: Crocodile (1)
@@ -667,16 +825,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
---- !u!4 &898577837 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 960891570586908030, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
-  m_PrefabInstance: {fileID: 9181962668463454788}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &925047355 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1690659374711054916, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
-  m_PrefabInstance: {fileID: 5037760056033192839}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1002240781
 GameObject:
   m_ObjectHideFlags: 0
@@ -812,13 +960,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1284390061}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalRotation: {x: 0.3756347, y: -0, z: -0, w: 0.9267679}
+  m_LocalPosition: {x: 0, y: 111.6, z: -121.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 44.127, y: 0, z: 0}
 --- !u!114 &1284390065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -930,11 +1078,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &1520522060 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
-  m_PrefabInstance: {fileID: 7913497239402932788}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1556573520
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -986,6 +1129,50 @@ PrefabInstance:
     - target: {fileID: 960891570586908030, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2424740168678875008, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1b6ccf2a202d1a34f9ff2b88e046b14b, type: 2}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: targetGrid
+      value: 
+      objectReference: {fileID: 1330493325}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1044,6 +1231,50 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2424740168678875008, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1b6ccf2a202d1a34f9ff2b88e046b14b, type: 2}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: targetGrid
+      value: 
+      objectReference: {fileID: 1330493325}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1057,10 +1288,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 183409586801268334, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 46d1c373424a5544a835b4403b9d432d, type: 2}
     - target: {fileID: 2397442264370342827, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_Name
       value: Grass (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 6873125442680129922, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8586de771f6533c46ae5827c007941ba, type: 2}
     - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_LocalPosition.x
       value: 85.54256
@@ -1114,10 +1353,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 183409586801268334, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 46d1c373424a5544a835b4403b9d432d, type: 2}
     - target: {fileID: 2397442264370342827, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_Name
       value: Grass (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 6873125442680129922, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8586de771f6533c46ae5827c007941ba, type: 2}
     - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_LocalPosition.x
       value: -6.0850563
@@ -1279,10 +1526,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 183409586801268334, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 46d1c373424a5544a835b4403b9d432d, type: 2}
     - target: {fileID: 2397442264370342827, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_Name
       value: Grass (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 6873125442680129922, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8586de771f6533c46ae5827c007941ba, type: 2}
     - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_LocalPosition.x
       value: -78.01317
@@ -1328,57 +1583,25 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
---- !u!1 &2135850982
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2135850983}
-  m_Layer: 0
-  m_Name: Grass Collection
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2135850983
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2135850982}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 7.949999, y: 0.25000024, z: 0.289999}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1520522060}
-  m_Father: {fileID: 72530395}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &5037760056033192839
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 72530395}
+    m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1690659374711054916, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7.949999
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1690659374711054916, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 5
+      value: 4.75
       objectReference: {fileID: 0}
     - target: {fileID: 1690659374711054916, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 5.2
+      value: 4.910001
       objectReference: {fileID: 0}
     - target: {fileID: 1690659374711054916, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1408,10 +1631,54 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1771175481491537802, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ca962b1132df2d446a7d79150c303c53, type: 2}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: biteSize
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
     - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: targetGrid
       value: 
       objectReference: {fileID: 1330493325}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163131910144446607, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 8787818617914220376, guid: 73f80aa34e76da94aaf6554668dd178a, type: 3}
       propertyPath: m_Name
       value: Crocodile
@@ -1427,19 +1694,39 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 2135850983}
+    m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 183409586801268334, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 46d1c373424a5544a835b4403b9d432d, type: 2}
     - target: {fileID: 2397442264370342827, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_Name
       value: Grass
       objectReference: {fileID: 0}
+    - target: {fileID: 6873125442680129922, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8586de771f6533c46ae5827c007941ba, type: 2}
+    - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.4867
+      objectReference: {fileID: 0}
+    - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 3.4867
+      objectReference: {fileID: 0}
+    - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 3.4867
+      objectReference: {fileID: 0}
     - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 55.4
+      value: 55.399998
       objectReference: {fileID: 0}
     - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 6.46
+      value: 6.4599996
       objectReference: {fileID: 0}
     - target: {fileID: 8610791599874350407, guid: 356f78ce725a6fd4981c64b941547795, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1484,7 +1771,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 72530395}
+    m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 883061273018923736, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: m_Name
@@ -1492,15 +1779,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 960891570586908030, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7.949999
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 960891570586908030, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 5
+      value: 4.75
       objectReference: {fileID: 0}
     - target: {fileID: 960891570586908030, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -24.2
+      value: -24.49
       objectReference: {fileID: 0}
     - target: {fileID: 960891570586908030, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1530,10 +1817,50 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2424740168678875008, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1b6ccf2a202d1a34f9ff2b88e046b14b, type: 2}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxThirst
+      value: 150
+      objectReference: {fileID: 0}
     - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
       propertyPath: targetGrid
       value: 
       objectReference: {fileID: 1330493325}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: maxWalkSpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentEnergy
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentHunger
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: currentThirst
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: restRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6531504094543529320, guid: 5e6bb06aee65c7543a4269dc0f563c8e, type: 3}
+      propertyPath: waterRecoverySpeed
+      value: 15
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1547,16 +1874,18 @@ SceneRoots:
   - {fileID: 281610353}
   - {fileID: 1954480428}
   - {fileID: 605306343}
-  - {fileID: 72530395}
   - {fileID: 1330493326}
   - {fileID: 1002240783}
+  - {fileID: 9181962668463454788}
   - {fileID: 385694701}
   - {fileID: 1707965935}
   - {fileID: 595987346}
   - {fileID: 1556573520}
+  - {fileID: 7913497239402932788}
   - {fileID: 51251618}
   - {fileID: 1979088738}
   - {fileID: 1801624457}
   - {fileID: 1883634273}
+  - {fileID: 5037760056033192839}
   - {fileID: 54437400}
   - {fileID: 806736884}

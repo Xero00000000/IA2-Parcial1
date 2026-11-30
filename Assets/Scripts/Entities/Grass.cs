@@ -8,6 +8,12 @@ public class Grass : Food
     [SerializeField] private float growthTime;
     public bool nommed = false;
 
+    public void Awake()
+    {
+        grown.SetActive(true);
+        eaten.SetActive(false);
+    }
+
     public override void Spent()
     {
         nommed = true;
