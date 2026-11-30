@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 
@@ -20,5 +21,15 @@ public class GridEntity : MonoBehaviour
 
         transform.position += velocity * Time.deltaTime;
         OnMove(this);
+    }
+
+    protected virtual void LateUpdate()
+    {
+        LateUpdate();
+    }
+
+    protected virtual void FixedUpdate()
+    {
+        FixedUpdate();
     }
 }
