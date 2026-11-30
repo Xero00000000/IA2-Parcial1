@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 960891570586908030}
   - component: {fileID: 9159794698387848743}
   - component: {fileID: 5054047372656005995}
+  - component: {fileID: 2582892469454825995}
   m_Layer: 0
   m_Name: Sheep
   m_TagString: Untagged
@@ -120,6 +121,38 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2582892469454825995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 883061273018923736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a6f479b9c090404dba13cb1f7c34ff6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  velocity: {x: 0, y: 0, z: 0}
+  onGrid: 0
+  maxHunger: 100
+  maxThirst: 100
+  maxEnergy: 100
+  currentHunger: 100
+  currentThirst: 100
+  currentEnergy: 100
+  hungerDrainSpeed: 5
+  thirstDrainSpeed: 15
+  energyDrainSpeed: 30
+  needsThreshold: 25
+  biteSize: 1
+  aquatic: 0
+  targetGrid: {fileID: 0}
+  detectionRadius: 40
+  maxWalkSpeed: 15
+  stoppingDistance: 0.25
+  waterRecoverySpeed: 30
+  restRecoverySpeed: 15
 --- !u!1 &1606744829668092351
 GameObject:
   m_ObjectHideFlags: 0

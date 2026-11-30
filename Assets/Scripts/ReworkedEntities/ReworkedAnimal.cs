@@ -95,7 +95,7 @@ public class ReworkedAnimal<T> : GridEntity, IGridAnimal where T : Food
         SelectNeedState();
         */
 
-        Move();
+        //Move();
 
         fsm.Update();
         base.Update();
@@ -301,6 +301,8 @@ public class ReworkedAnimal<T> : GridEntity, IGridAnimal where T : Food
 
     private void SeekWater()
     {
+        FindWater();
+
         if (!waterTarget.HasValue)
         {
             velocity = Vector3.zero;
@@ -327,6 +329,8 @@ public class ReworkedAnimal<T> : GridEntity, IGridAnimal where T : Food
 
     private void SeekRest()
     {
+        FindRest();
+
         if (!restTarget.HasValue)
         {
             resting = false;

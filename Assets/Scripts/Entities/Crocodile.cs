@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 
-public class Crocodile : Animal<Meat>
+public class Crocodile : ReworkedAnimal<Meat>
 {
 
 }
