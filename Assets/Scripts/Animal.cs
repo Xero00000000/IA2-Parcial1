@@ -1,227 +1,695 @@
-using UnityEngine;
 using System;
-using System.Linq;
-using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
+using System.Linq;
+using UnityEngine;
+using IA2;
 
-public abstract class Animal<T> : MonoBehaviour
+public abstract class Animal<T> : GridEntity where T : Food
 {
-    [SerializeField] private float maxHunger;
-    [SerializeField] private float maxThirst;
-    [SerializeField] private float maxEnergy;
-    [SerializeField] private float currentHunger;
-    [SerializeField] private float currentThirst;
-    [SerializeField] private float currentEnergy;
-    [SerializeField] private float hungerDrainSpeed;
-    [SerializeField] private float thirstDrainSpeed;
-    [SerializeField] private float energyDrainSpeed;
-    [SerializeField] private float maxWalkSpeed;
-    Vector3 velocity;
-    [SerializeField] private bool resting;
-    //lista de cosas que puede comer
-    //lista de lugares a descanzar?
-    //algo para detectar donde se puede tomar agua?
-    //algo para detectar donde puede caminar?
-    //private T[] foodDestination;
-    private List<Vector3> FoodPosition;
-    private List<Vector3> WaterPosition;
-    private List<Vector3> RestPosition;
-    private Vector3 destination;
-    [SerializeField] private string water = "Lake";
-
-    List<List<Vector3>> Needs = new List<List<Vector3>>();
-    List<float> Needs2 = new List<float>();
-    [SerializeField] float needsTreshold;
-    int neediest = 0;
-    [SerializeField] int biteSize;
-
-    void Update()
+    private enum AnimalInput
     {
-        HandleNeeds();
+        NeedFood,
+        NeedWater,
+        NeedRest,
+        NeedsSatisfied,
+        Die
+    }
+
+    [Header("Needs")]
+    [SerializeField] private float maxHunger = 5f;
+    [SerializeField] private float maxThirst = 5f;
+    [SerializeField] private float maxEnergy = 5f;
+    [SerializeField] private float currentHunger = 5f;
+    [SerializeField] private float currentThirst = 5f;
+    [SerializeField] private float currentEnergy = 5f;
+    [SerializeField] private float hungerDrainSpeed = 1f;
+    [SerializeField] private float thirstDrainSpeed = 1f;
+    [SerializeField] private float energyDrainSpeed = 1f;
+    [SerializeField] private float needsThreshold = 4f;
+    [SerializeField] private int biteSize = 1;
+
+    [Header("Grid movement")]
+    [SerializeField] private SpatialGrid targetGrid;
+    [SerializeField] private float detectionRadius = 40f;
+    [SerializeField] private float maxWalkSpeed = 3f;
+    [SerializeField] private float stoppingDistance = 0.25f;
+    [SerializeField] private float waterRecoverySpeed = 1f;
+    [SerializeField] private float restRecoverySpeed = 1f;
+
+    private readonly List<T> foodTargets = new List<T>();
+    private Vector2Int? restTarget;
+
+    private readonly List<Vector2Int> path = new List<Vector2Int>();
+    private int pathIndex;
+    private Vector2Int pathGoal = new Vector2Int(int.MinValue, int.MinValue);
+    private Vector2Int? waterTarget;
+
+    private bool resting;
+    private bool dead;
+
+    private EventFSM<AnimalInput> fsm;
+    private State<AnimalInput> idleState;
+    private State<AnimalInput> foodState;
+    private State<AnimalInput> waterState;
+    private State<AnimalInput> restState;
+    private State<AnimalInput> deadState;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        if (targetGrid == null)
+            targetGrid = FindFirstObjectByType<SpatialGrid>();
+
+        InitializeStateMachine();
+    }
+
+    protected override void Update()
+    {
+        if (dead)
+            return;
+
+        DrainNeeds();
+
+        if (currentHunger <= 0f ||
+            currentThirst <= 0f ||
+            currentEnergy <= 0f)
+        {
+            Die();
+            return;
+        }
+
         FindFood();
         FindWater();
         FindRest();
-        Walk();
+        SelectNeedState();
+
+        fsm.Update();
+        base.Update();
+    }
+
+    private void InitializeStateMachine()
+    {
+        idleState = new State<AnimalInput>("Idle");
+        foodState = new State<AnimalInput>("Seeking food");
+        waterState = new State<AnimalInput>("Seeking water");
+        restState = new State<AnimalInput>("Seeking rest");
+        deadState = new State<AnimalInput>("Dead");
+
+        ConfigureTransitions(idleState);
+        ConfigureTransitions(foodState);
+        ConfigureTransitions(waterState);
+        ConfigureTransitions(restState);
+        StateConfigurer.Create(deadState).Done();
+
+        idleState.OnUpdate += Wander;
+        foodState.OnUpdate += SeekFood;
+        waterState.OnUpdate += SeekWater;
+        restState.OnUpdate += SeekRest;
+        deadState.OnEnter += _ => Destroy(gameObject);
+
+        fsm = new EventFSM<AnimalInput>(idleState);
+    }
+
+    private void ConfigureTransitions(State<AnimalInput> state)
+    {
+        StateConfigurer.Create(state)
+            .SetTransition(AnimalInput.NeedFood, foodState)
+            .SetTransition(AnimalInput.NeedWater, waterState)
+            .SetTransition(AnimalInput.NeedRest, restState)
+            .SetTransition(AnimalInput.NeedsSatisfied, idleState)
+            .SetTransition(AnimalInput.Die, deadState)
+            .Done();
+    }
+
+    private void DrainNeeds()
+    {
+        currentHunger -= hungerDrainSpeed * Time.deltaTime;
+        currentThirst -= thirstDrainSpeed * Time.deltaTime;
+
+        if (!resting)
+            currentEnergy -= energyDrainSpeed * Time.deltaTime;
+    }
+
+    private void SelectNeedState()
+    {
+        if (currentHunger > needsThreshold &&
+            currentThirst > needsThreshold &&
+            currentEnergy > needsThreshold)
+        {
+            SwitchState(AnimalInput.NeedsSatisfied, idleState);
+            return;
+        }
+
+        float hungerRatio = maxHunger > 0f
+            ? currentHunger / maxHunger
+            : 1f;
+
+        float thirstRatio = maxThirst > 0f
+            ? currentThirst / maxThirst
+            : 1f;
+
+        float energyRatio = maxEnergy > 0f
+            ? currentEnergy / maxEnergy
+            : 1f;
+
+        if (thirstRatio <= hungerRatio &&
+            thirstRatio <= energyRatio &&
+            waterTarget.HasValue)
+        {
+            SwitchState(AnimalInput.NeedWater, waterState);
+        }
+        else if (hungerRatio <= energyRatio && foodTargets.Count > 0)
+        {
+            SwitchState(AnimalInput.NeedFood, foodState);
+        }
+        else if (restTarget.HasValue)
+        {
+            SwitchState(AnimalInput.NeedRest, restState);
+        }
+        else
+        {
+            SwitchState(AnimalInput.NeedsSatisfied, idleState);
+        }
+    }
+
+    private void SwitchState(
+        AnimalInput input,
+        State<AnimalInput> target)
+    {
+        if (fsm == null || fsm.Current == target)
+            return;
+
+        path.Clear();
+        pathIndex = 0;
+        pathGoal = new Vector2Int(int.MinValue, int.MinValue);
+        resting = false;
+
+        fsm.SendInput(input);
+    }
+
+    private IEnumerable<GridEntity> QueryNearbyEntities()
+    {
+        if (targetGrid == null || detectionRadius <= 0f)
+            return Enumerable.Empty<GridEntity>();
+
+        Vector3 extent =
+            new Vector3(detectionRadius, 0f, detectionRadius);
+
+        return targetGrid.Query(
+            transform.position - extent,
+            transform.position + extent,
+            position =>
+            {
+                Vector3 offset = position - transform.position;
+                offset.y = 0f;
+                return offset.sqrMagnitude
+                    <= detectionRadius * detectionRadius;
+            });
+    }
+
+    public virtual void FindFood()
+    {
+        foodTargets.Clear();
+
+        foodTargets.AddRange(
+            QueryNearbyEntities()
+                .Select(entity => entity.GetComponent<T>())
+                .Where(food =>
+                    food != null &&
+                    food.servings > 0)
+                .OrderBy(food =>
+                    (food.transform.position -
+                     transform.position).sqrMagnitude));
+    }
+
+    // Searches the grid terrain rather than looking for Water prefabs.
+    public virtual void FindWater()
+    {
+        waterTarget = null;
+
+        if (targetGrid == null)
+            return;
+
+        Vector2Int start = CellAt(transform.position);
+        float shortestDistance = float.PositiveInfinity;
+
+        for (int row = 0; row < targetGrid.height; row++)
+        {
+            for (int column = 0; column < targetGrid.width; column++)
+            {
+                if (!targetGrid.IsCellType(
+                        column,
+                        row,
+                        SpatialGrid.CellType.Water))
+                {
+                    continue;
+                }
+
+                Vector2Int candidate =
+                    new Vector2Int(column, row);
+
+                if (!TryBuildPath(
+                        start,
+                        candidate,
+                        out List<Vector2Int> candidatePath))
+                {
+                    continue;
+                }
+
+                if (candidatePath.Count < shortestDistance)
+                {
+                    shortestDistance = candidatePath.Count;
+                    waterTarget = candidate;
+                }
+            }
+        }
+    }
+
+    public virtual void FindRest()
+    {
+        restTarget = null;
+
+        if (targetGrid == null)
+            return;
+
+        Vector2Int start = CellAt(transform.position);
+        int shortestPathLength = int.MaxValue;
+
+        for (int row = 0; row < targetGrid.height; row++)
+        {
+            for (int column = 0; column < targetGrid.width; column++)
+            {
+                if (!targetGrid.IsCellType(
+                        column, row, SpatialGrid.CellType.Earth) ||
+                    targetGrid.IsCellOccupied(column, row, this))
+                {
+                    continue;
+                }
+
+                var candidate = new Vector2Int(column, row);
+
+                if (!TryBuildPath(start, candidate, out var candidatePath))
+                    continue;
+
+                if (candidatePath.Count < shortestPathLength)
+                {
+                    shortestPathLength = candidatePath.Count;
+                    restTarget = candidate;
+                }
+            }
+        }
+    }
+
+    private void SeekFood()
+    {
+        T target =
+            foodTargets.FirstOrDefault(food =>
+                food != null &&
+                food.servings > 0);
+
+        if (target == null)
+        {
+            velocity = Vector3.zero;
+            return;
+        }
+
+        MoveToWorldPosition(target.transform.position);
+    }
+
+    private void SeekWater()
+    {
+        if (!waterTarget.HasValue)
+        {
+            velocity = Vector3.zero;
+            return;
+        }
+
+        Vector2Int current = CellAt(transform.position);
+
+        if (current == waterTarget.Value)
+        {
+            velocity = Vector3.zero;
+            currentThirst = Mathf.Min(
+                maxThirst,
+                currentThirst +
+                waterRecoverySpeed * Time.deltaTime);
+            return;
+        }
+
+        MoveToCell(waterTarget.Value);
+    }
+
+    private void SeekRest()
+    {
+        if (!restTarget.HasValue)
+        {
+            resting = false;
+            velocity = Vector3.zero;
+            return;
+        }
+
+        Vector2Int current = CellAt(transform.position);
+
+        if (current == restTarget.Value)
+        {
+            velocity = Vector3.zero;
+            resting = true;
+            currentEnergy = Mathf.Min(
+                maxEnergy,
+                currentEnergy + restRecoverySpeed * Time.deltaTime);
+            return;
+        }
+
+        resting = false;
+        MoveToCell(restTarget.Value);
+    }
+
+    private void Wander()
+    {
+        if (targetGrid == null)
+        {
+            velocity = Vector3.zero;
+            return;
+        }
+
+        Vector2Int current = CellAt(transform.position);
+
+        if (!IsEarth(current))
+        {
+            velocity = Vector3.zero;
+            return;
+        }
+
+        if (path.Count == 0 || pathIndex >= path.Count)
+        {
+            var earthCells = new List<Vector2Int>();
+
+            for (int row = 0; row < targetGrid.height; row++)
+            {
+                for (int column = 0;
+                     column < targetGrid.width;
+                     column++)
+                {
+                    Vector2Int cell =
+                        new Vector2Int(column, row);
+
+                    if (IsEarth(cell))
+                        earthCells.Add(cell);
+                }
+            }
+
+            if (earthCells.Count == 0)
+            {
+                velocity = Vector3.zero;
+                return;
+            }
+
+            Vector2Int randomCell =
+                earthCells[
+                    UnityEngine.Random.Range(
+                        0,
+                        earthCells.Count)];
+
+            MoveToCell(randomCell);
+        }
+        else
+        {
+            FollowPath();
+        }
+    }
+
+    private void MoveToWorldPosition(Vector3 position)
+    {
+        if (targetGrid == null)
+        {
+            velocity = Vector3.zero;
+            return;
+        }
+
+        MoveToCell(CellAt(position));
+    }
+
+    private void MoveToCell(Vector2Int goal)
+    {
+        Vector2Int current = CellAt(transform.position);
+
+        if (pathGoal != goal ||
+            path.Count == 0 ||
+            pathIndex >= path.Count)
+        {
+            if (!TryBuildPath(
+                    current,
+                    goal,
+                    out List<Vector2Int> newPath))
+            {
+                velocity = Vector3.zero;
+                return;
+            }
+
+            path.Clear();
+            path.AddRange(newPath);
+            pathIndex = 0;
+            pathGoal = goal;
+        }
+
+        FollowPath();
+    }
+
+    private void FollowPath()
+    {
+        Vector2Int current = CellAt(transform.position);
+
+        while (pathIndex < path.Count &&
+               path[pathIndex] == current)
+        {
+            pathIndex++;
+        }
+
+        if (pathIndex >= path.Count)
+        {
+            velocity = Vector3.zero;
+            return;
+        }
+
+        Vector3 waypoint =
+            targetGrid.GetCellCenter(
+                path[pathIndex].x,
+                path[pathIndex].y,
+                transform.position.y);
+
+        Vector3 direction = waypoint - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude
+            <= stoppingDistance * stoppingDistance)
+        {
+            pathIndex++;
+            velocity = Vector3.zero;
+            return;
+        }
+
+        velocity =
+            direction.normalized * maxWalkSpeed;
+
+        if (velocity.sqrMagnitude > 0f)
+            transform.forward = velocity.normalized;
+    }
+
+    private bool TryBuildPath(
+        Vector2Int start,
+        Vector2Int goal,
+        out List<Vector2Int> result)
+    {
+        result = new List<Vector2Int>();
+
+        if (targetGrid == null ||
+            !targetGrid.IsInsideGrid(
+                goal.x,
+                goal.y))
+        {
+            return false;
+        }
+
+        var queue = new Queue<Vector2Int>();
+        var previous =
+            new Dictionary<Vector2Int, Vector2Int>();
+        var visited =
+            new HashSet<Vector2Int> { start };
+
+        queue.Enqueue(start);
+
+        Vector2Int[] directions =
+        {
+            Vector2Int.right,
+            Vector2Int.left,
+            Vector2Int.up,
+            Vector2Int.down
+        };
+
+        while (queue.Count > 0)
+        {
+            Vector2Int current = queue.Dequeue();
+
+            if (current == goal)
+                break;
+
+            foreach (Vector2Int direction in directions)
+            {
+                Vector2Int next =
+                    current + direction;
+
+                if (visited.Contains(next))
+                    continue;
+
+                if (!IsEarth(next) &&
+                    !IsWater(next))
+                {
+                    continue;
+                }
+
+                visited.Add(next);
+                previous[next] = current;
+                queue.Enqueue(next);
+            }
+        }
+
+        if (!visited.Contains(goal))
+            return false;
+
+        Vector2Int step = goal;
+        result.Add(step);
+
+        while (step != start)
+        {
+            step = previous[step];
+            result.Add(step);
+        }
+
+        result.Reverse();
+        return true;
+    }
+
+    private Vector2Int CellAt(Vector3 position)
+    {
+        if (targetGrid == null)
+            return new Vector2Int(-1, -1);
+
+        return targetGrid.GetCellCoordinates(position);
+    }
+
+    private bool IsEarth(Vector2Int cell)
+    {
+        return targetGrid != null &&
+            targetGrid.IsInsideGrid(
+                cell.x,
+                cell.y) &&
+            targetGrid.GetCellType(
+                cell.x,
+                cell.y) ==
+            SpatialGrid.CellType.Earth;
+    }
+
+    private bool IsWater(Vector2Int cell)
+    {
+        return targetGrid != null &&
+            targetGrid.IsInsideGrid(
+                cell.x,
+                cell.y) &&
+            targetGrid.GetCellType(
+                cell.x,
+                cell.y) ==
+            SpatialGrid.CellType.Water;
+    }
+
+    private static float FlatDistance(
+        Vector3 a,
+        Vector3 b)
+    {
+        a.y = 0f;
+        b.y = 0f;
+        return Vector3.Distance(a, b);
     }
 
     public virtual void HandleNeeds()
     {
-        currentHunger -= hungerDrainSpeed * Time.deltaTime;
-        currentThirst -= thirstDrainSpeed * Time.deltaTime;
-        currentEnergy -= energyDrainSpeed * Time.deltaTime;
-
-        if (currentHunger <= 0 || currentThirst <= 0 || currentEnergy <= 0)
-        {
-            Die();
-        }
-        else
-        {
-            Needs2.Clear();
-            Needs2.Add(currentHunger);
-            Needs2.Add(currentThirst);
-            Needs2.Add(currentEnergy);
-            Needs.Clear();
-            Needs.Add(FoodPosition);
-            Needs.Add(WaterPosition);
-            Needs.Add(RestPosition);
-
-            List<Vector3> firstValues = Needs
-                .Where(innerList => innerList.Count > 0)
-                .Select(innerList => innerList[0])
-                .ToList();
-
-            float smallestValue = Needs2.Min();
-
-            for (int i = 1; i < Needs2.Count; i++)
-            {
-                if (Needs2[i] <= smallestValue)
-                {
-                    neediest = i;
-                }
-            }
-            
-            if (Needs2.All(value => value > needsTreshold))
-            {
-                Idle();
-            }
-            else
-            {
-                switch (neediest)
-                {
-                    case 0:
-                        destination = FoodPosition[0];
-                        break;
-                    case 1:
-                        destination = WaterPosition[0];
-                        break;
-                    case 2:
-                        destination = RestPosition[0];
-                        break;
-                }
-            }
-        }
+        DrainNeeds();
     }
-    public virtual void FindFood()
-    {
-        var destinations = UnityEngine.Object.FindObjectsByType<Grass>(FindObjectsSortMode.None);
-        List<Grass> destinationList = destinations.ToList();
-
-        FoodPosition.Clear();
-        foreach (Grass obj in destinationList)
-        {
-            if (obj != null)
-            {
-                FoodPosition.Add(obj.transform.position);
-            }
-        }
-        FoodPosition.OrderBy(v => (v - transform.position).sqrMagnitude).FirstOrDefault();
-    }
-    public virtual void FindWater()
-    {
-        List<GameObject> destinationList = GetGameObjectsInLayer(water);
-
-        WaterPosition.Clear();
-        foreach (GameObject obj in destinationList)
-        {
-            if (obj != null)
-            {
-                WaterPosition.Add(obj.transform.position);
-            }
-        }
-        WaterPosition.OrderBy(v => (v - transform.position).sqrMagnitude).FirstOrDefault();
-    }
-    public virtual void FindRest()
-    {
-        var destinations = UnityEngine.Object.FindObjectsByType<Shelter>(FindObjectsSortMode.None);
-        List<Shelter> destinationList = destinations.ToList();
-
-        RestPosition.Clear();
-        foreach (Shelter obj in destinationList)
-        {
-            if (obj != null)
-            {
-                RestPosition.Add(obj.transform.position);
-            }
-        }
-        RestPosition.OrderBy(v => (v - transform.position).sqrMagnitude).FirstOrDefault();
-    }
-
-    //idle
 
     public virtual void Walk()
     {
-        Vector3 newDestination = new Vector3(destination.x, transform.position.y, destination.z);
-        transform.LookAt(newDestination);
-
-        velocity = Vector3.ClampMagnitude(velocity + newDestination, maxWalkSpeed);
-        transform.forward = velocity;
+        fsm?.Update();
     }
 
     public virtual void FindDestination(Vector3[] targets)
     {
-        List<Vector3> destinationList = targets.ToList();
+        if (targets == null || targets.Length == 0)
+            return;
 
-        destinationList.OrderBy(v => (v - transform.position).sqrMagnitude).FirstOrDefault();
+        Vector3 nearest =
+            targets
+                .OrderBy(position =>
+                    (position -
+                     transform.position).sqrMagnitude)
+                .First();
+
+        MoveToWorldPosition(nearest);
     }
 
     public virtual void Idle()
     {
-        neediest = 3;
-
-        float randomX = UnityEngine.Random.Range(-10f, 10f);
-        float randomZ = UnityEngine.Random.Range(-10f, 10f);
-
-        destination = new Vector3(randomX, 0, randomZ);
+        SwitchState(
+            AnimalInput.NeedsSatisfied,
+            idleState);
     }
-    
+
     public virtual void Die()
     {
-        Destroy(gameObject);
-    }
+        if (dead)
+            return;
 
-    List<GameObject> GetGameObjectsInLayer(string name)
-    {
-        int layerIndex = LayerMask.NameToLayer(name);
+        dead = true;
+        velocity = Vector3.zero;
 
-
-        return UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None)
-                     .Where(go => go.layer == layerIndex)
-                     .ToList();
+        if (fsm != null)
+            fsm.SendInput(AnimalInput.Die);
+        else
+            Destroy(gameObject);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        switch (neediest)
-        {
-            case 0:
-                Food food = other.GetComponent<Food>();
-                if (food != null)
-                {
-                    food.servings -= biteSize;
-                    currentHunger += biteSize * food.filling;
-                }
-                break;
-            case 1:
-                Food water = other.GetComponent<Food>();
-                if (water != null)
-                {
-                    water.servings -= biteSize;
-                    currentHunger += biteSize * water.filling;
-                }
-                
-                break;
-            case 2:
-                Shelter bed = other.GetComponent<Shelter>();
-                if (bed != null)
-                {
-                    resting = true;
-                }
-                
-                break;
-            case 3:
+        if (fsm == null)
+            return;
 
-                break;
+        if (fsm.Current == foodState)
+        {
+            T food = other.GetComponent<T>();
+
+            if (food != null && food.servings > 0)
+            {
+                food.Eaten(biteSize);
+
+                currentHunger = Mathf.Min(
+                    maxHunger,
+                    currentHunger +
+                    biteSize * food.filling);
+            }
+        }
+        else if (fsm.Current == waterState &&
+                 waterTarget.HasValue &&
+                 CellAt(transform.position) ==
+                 waterTarget.Value)
+        {
+            currentThirst = Mathf.Min(
+                maxThirst,
+                currentThirst +
+                waterRecoverySpeed * Time.deltaTime);
+        }
+        else if (fsm.Current == restState &&
+                 other.GetComponent<Shelter>() != null)
+        {
+            resting = true;
         }
     }
 }

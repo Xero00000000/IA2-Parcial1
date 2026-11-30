@@ -4,23 +4,20 @@ using UnityEngine;
 public class GridEntity : MonoBehaviour
 {
     public event Action<GridEntity> OnMove = delegate { };
-    public Vector3 velocity = new Vector3(0, 0, 0);
+    public Vector3 velocity = Vector3.zero;
     public bool onGrid;
-    Renderer _rend;
+    private Renderer _rend;
 
-     void Awake()
+    protected virtual void Awake()
     {
         _rend = GetComponent<Renderer>();
     }
 
-    void Update()
+    protected virtual void Update()
     {
-        if (onGrid)
-            _rend.material.color = Color.red;
-        else
-            _rend.material.color = Color.grey;
+        if (_rend != null)
+            _rend.material.color = onGrid ? Color.red : Color.grey;
 
-        //hacer que solo se mueva cuando tiene que
         transform.position += velocity * Time.deltaTime;
         OnMove(this);
     }

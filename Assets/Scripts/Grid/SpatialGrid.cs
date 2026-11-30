@@ -1,63 +1,54 @@
-using UnityEngine;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 public class SpatialGrid : MonoBehaviour
 {
-    public enum GridCellType
+    public enum CellType
     {
         Earth,
         Water
     }
 
     [Serializable]
-    public class GridRow
+    public class CellRow
     {
-        public GridCellType[] cells = Array.Empty<GridCellType>();
+        public CellType[] cells = Array.Empty<CellType>();
     }
 
-    #region Variables
+    [Header("Grid bounds")]
     public int width;
     public int height;
-    public float x; //punto de inicio en x y abajo z
+    public float x;
     public float z;
-    public float cellWidth;
-    public float cellHeight;
+    public float cellWidth = 1f;
+    public float cellHeight = 1f;
 
-    [SerializeField]
-    [Tooltip("Each row contains width cells. Assign Earth or Water in the Inspector.")]
-    private GridRow[] cellTypes;
+    [Header("Terrain (one row per Z coordinate)")]
+    [SerializeField] private CellRow[] terrain;
 
-    private Dictionary<GridEntity, Tuple<int, int>> lastPositions;
-    private HashSet<GridEntity>[,] buckets; //los contenedores
-    readonly public Tuple<int, int> Outside = Tuple.Create(-1, -1); //valor si estan fuera de la grilla
+    private Dictionary<GridEntity, Vector2Int> lastPositions;
+    private HashSet<GridEntity>[,] buckets;
+    public readonly Tuple<int, int> Outside = Tuple.Create(-1, -1);
+    public readonly GridEntity[] Empty = Array.Empty<GridEntity>();
 
-    readonly public GridEntity[] Empty = new GridEntity[0]; //por si no hay que devolver en una querie
-    #endregion
-
-    #region Funcines
     private void Awake()
     {
-        EnsureCellTypes();
-
-        lastPositions = new Dictionary<GridEntity, Tuple<int, int>>();
+        ResizeTerrain();
+        lastPositions = new Dictionary<GridEntity, Vector2Int>();
         buckets = new HashSet<GridEntity>[width, height];
 
-        //crear hashsets
-        for (int i = 0; i < width; i++)
-            for (int j = 0; j < height; j++)
-                buckets[i, j] = new HashSet<GridEntity>();
+        for (int col = 0; col < width; col++)
+            for (int row = 0; row < height; row++)
+                buckets[col, row] = new HashSet<GridEntity>();
 
-        var ents = RecursiveWalker(transform)
-            .Select(x => x.GetComponent<GridEntity>())
-            .Where(x => x != null);
-
-        foreach (var e in ents)
+        foreach (var entity in RecursiveWalker(transform)
+                     .Select(child => child.GetComponent<GridEntity>())
+                     .Where(entity => entity != null))
         {
-            e.OnMove += UpdateEntity;
-            UpdateEntity(e);
+            entity.OnMove += UpdateEntity;
+            UpdateEntity(entity);
         }
     }
 
@@ -65,236 +56,201 @@ public class SpatialGrid : MonoBehaviour
     {
         width = Mathf.Max(0, width);
         height = Mathf.Max(0, height);
-        EnsureCellTypes();
+        ResizeTerrain();
     }
 
-    private void EnsureCellTypes()
+    private void ResizeTerrain()
     {
-        if (cellTypes == null || cellTypes.Length != height)
-            Array.Resize(ref cellTypes, height);
+        if (terrain == null || terrain.Length != height)
+            Array.Resize(ref terrain, height);
 
         for (int row = 0; row < height; row++)
         {
-            if (cellTypes[row] == null)
-                cellTypes[row] = new GridRow();
+            if (terrain[row] == null)
+                terrain[row] = new CellRow();
 
-            if (cellTypes[row].cells == null || cellTypes[row].cells.Length != width)
+            if (terrain[row].cells == null || terrain[row].cells.Length != width)
             {
-                var previousRow = cellTypes[row].cells;
-                var resizedRow = new GridCellType[width];
-
-                if (previousRow != null)
-                {
-                    int copyLength = Mathf.Min(previousRow.Length, width);
-                    Array.Copy(previousRow, resizedRow, copyLength);
-                }
-
-                cellTypes[row].cells = resizedRow;
+                var resized = new CellType[width];
+                if (terrain[row].cells != null)
+                    Array.Copy(terrain[row].cells, resized, Mathf.Min(width, terrain[row].cells.Length));
+                terrain[row].cells = resized;
             }
         }
     }
 
-    public GridCellType GetCellType(int column, int row)
+    public CellType GetCellType(int column, int row)
     {
-        if (!IsInsideGrid(Tuple.Create(column, row)))
-            return GridCellType.Earth;
-
-        EnsureCellTypes();
-        return cellTypes[row].cells[column];
+        if (!IsInsideGrid(column, row))
+            throw new ArgumentOutOfRangeException("Cell is outside the grid.");
+        ResizeTerrain();
+        return terrain[row].cells[column];
     }
 
-    public GridCellType GetCellType(Vector3 position)
+    public CellType GetCellType(Vector3 worldPosition)
     {
-        var cell = GetPositionInGrid(position);
-        return GetCellType(cell.Item1, cell.Item2);
+        Vector2Int cell = GetCellCoordinates(worldPosition);
+        return GetCellType(cell.x, cell.y);
     }
 
-    public bool IsCellType(Vector3 position, GridCellType type)
+    public bool IsCellType(int column, int row, CellType type)
     {
-        return GetCellType(position) == type;
+        return IsInsideGrid(column, row) && GetCellType(column, row) == type;
     }
 
-    public void UpdateEntity(GridEntity entity)
+    public bool IsCellType(Vector3 worldPosition, CellType type)
     {
-        var lastPos = lastPositions.ContainsKey(entity) ? lastPositions[entity] : Outside;
-        var currentPos = GetPositionInGrid(entity.gameObject.transform.position);
-
-        if (lastPos.Equals(currentPos))
-            return;
-
-        if (IsInsideGrid(lastPos))
-            buckets[lastPos.Item1, lastPos.Item2].Remove(entity);
-
-        if (IsInsideGrid(currentPos))
-        {
-            buckets[currentPos.Item1, currentPos.Item2].Add(entity);
-            lastPositions[entity] = currentPos;
-
-        }
-        else
-            lastPositions.Remove(entity);
-
+        Vector2Int cell = GetCellCoordinates(worldPosition);
+        return IsCellType(cell.x, cell.y, type);
     }
 
-    public IEnumerable<GridEntity> Query(Vector3 aabbFrom, Vector3 aabbTo, Func<Vector3, bool> filterByPosition)
+    public bool IsCellOccupied(int column, int row, GridEntity ignore = null)
     {
-        var from = new Vector3(Mathf.Min(aabbFrom.x, aabbTo.x), 0, Mathf.Min(aabbFrom.z, aabbTo.z));
-        var to = new Vector3(Mathf.Max(aabbFrom.x, aabbTo.x), 0, Mathf.Max(aabbFrom.z, aabbTo.z));
+        if (buckets == null || !IsInsideGrid(Tuple.Create(column, row)))
+            return true;
 
-        var fromCoord = GetPositionInGrid(from);
-        var toCoord = GetPositionInGrid(to);
-
-        fromCoord = Tuple.Create(Utility.Clampi(fromCoord.Item1, 0, width - 1), Utility.Clampi(fromCoord.Item2, 0, height - 1));
-        toCoord = Tuple.Create(Utility.Clampi(toCoord.Item1, 0, width - 1), Utility.Clampi(toCoord.Item2, 0, height - 1));
-
-        if (!IsInsideGrid(fromCoord) && !IsInsideGrid(toCoord))
-            return Empty;
-
-        var cols = Generate(fromCoord.Item1, x => x + 1)
-            .TakeWhile(x => x < width && x <= toCoord.Item1);
-
-        var rows = Generate(fromCoord.Item2, y => y + 1)
-            .TakeWhile(y => y < height && y <= toCoord.Item2);
-
-        var cells = cols.SelectMany(
-            col => rows.Select(
-                row => Tuple.Create(col, row)
-            )
-        );
-
-        return cells
-            .SelectMany(cell => buckets[cell.Item1, cell.Item2])
-            .Where(e =>
-                from.x <= e.transform.position.x && e.transform.position.x <= to.x &&
-                from.z <= e.transform.position.z && e.transform.position.z <= to.z
-            ).Where(x => filterByPosition(x.transform.position));
+        return buckets[column, row]
+            .Any(entity => entity != null && entity != ignore);
     }
 
-    public Tuple<int, int> GetPositionInGrid(Vector3 pos)
+    public Vector2Int GetCellCoordinates(Vector3 worldPosition)
     {
-        return Tuple.Create(Mathf.FloorToInt((pos.x - x) / cellWidth), Mathf.FloorToInt((pos.z - z) / cellHeight));
+        if (cellWidth <= 0f || cellHeight <= 0f)
+            return new Vector2Int(-1, -1);
+        return new Vector2Int(
+            Mathf.FloorToInt((worldPosition.x - x) / cellWidth),
+            Mathf.FloorToInt((worldPosition.z - z) / cellHeight));
+    }
+
+    public Vector3 GetCellCenter(int column, int row, float y = 0f)
+    {
+        return new Vector3(x + (column + 0.5f) * cellWidth, y,
+            z + (row + 0.5f) * cellHeight);
+    }
+
+    public bool IsInsideGrid(int column, int row)
+    {
+        return column >= 0 && column < width && row >= 0 && row < height;
     }
 
     public bool IsInsideGrid(Tuple<int, int> position)
     {
-        return 0 <= position.Item1 && position.Item1 < width && 0 <= position.Item2 && position.Item2 < height;
+        return position != null && IsInsideGrid(position.Item1, position.Item2);
+    }
+
+    public void UpdateEntity(GridEntity entity)
+    {
+        if (entity == null || buckets == null)
+            return;
+
+        Vector2Int current = GetCellCoordinates(entity.transform.position);
+        Vector2Int previous = lastPositions.TryGetValue(entity, out var saved) ? saved : new Vector2Int(-1, -1);
+        if (current == previous)
+            return;
+
+        if (IsInsideGrid(previous.x, previous.y))
+            buckets[previous.x, previous.y].Remove(entity);
+
+        if (IsInsideGrid(current.x, current.y))
+        {
+            buckets[current.x, current.y].Add(entity);
+            lastPositions[entity] = current;
+        }
+        else
+        {
+            lastPositions.Remove(entity);
+        }
+    }
+
+    public IEnumerable<GridEntity> Query(Vector3 aabbFrom, Vector3 aabbTo, Func<Vector3, bool> filterByPosition)
+    {
+        if (buckets == null || width <= 0 || height <= 0 || cellWidth <= 0f || cellHeight <= 0f)
+            return Empty;
+
+        float minX = Mathf.Min(aabbFrom.x, aabbTo.x);
+        float maxX = Mathf.Max(aabbFrom.x, aabbTo.x);
+        float minZ = Mathf.Min(aabbFrom.z, aabbTo.z);
+        float maxZ = Mathf.Max(aabbFrom.z, aabbTo.z);
+
+        int minCol = Mathf.Max(0, Mathf.FloorToInt((minX - x) / cellWidth));
+        int maxCol = Mathf.Min(width - 1, Mathf.FloorToInt((maxX - x) / cellWidth));
+        int minRow = Mathf.Max(0, Mathf.FloorToInt((minZ - z) / cellHeight));
+        int maxRow = Mathf.Min(height - 1, Mathf.FloorToInt((maxZ - z) / cellHeight));
+
+        if (minCol > maxCol || minRow > maxRow)
+            return Empty;
+
+        var candidates = Enumerable.Range(minCol, maxCol - minCol + 1)
+            .SelectMany(col => Enumerable.Range(minRow, maxRow - minRow + 1)
+                .SelectMany(row => buckets[col, row]));
+
+        return candidates
+            .Where(entity => entity != null)
+            .Where(entity =>
+            {
+                Vector3 position = entity.transform.position;
+                return position.x >= minX && position.x <= maxX &&
+                       position.z >= minZ && position.z <= maxZ;
+            })
+            .Where(entity => filterByPosition == null || filterByPosition(entity.transform.position))
+            .Distinct();
     }
 
     private void OnDestroy()
     {
-        var ents = RecursiveWalker(transform).Select(x => x.GetComponent<GridEntity>()).Where(x => x != null);
-        foreach (var e in ents)
-            e.OnMove -= UpdateEntity;
+        foreach (var entity in RecursiveWalker(transform)
+                     .Select(child => child.GetComponent<GridEntity>())
+                     .Where(entity => entity != null))
+            entity.OnMove -= UpdateEntity;
     }
-    #endregion
 
-    #region Generators
     private static IEnumerable<Transform> RecursiveWalker(Transform parent)
     {
         foreach (Transform child in parent)
         {
-            foreach (Transform grandchild in RecursiveWalker(child))
-                yield return grandchild;
+            foreach (Transform descendant in RecursiveWalker(child))
+                yield return descendant;
             yield return child;
         }
     }
 
-    IEnumerable<T> Generate<T>(T seed, Func<T, T> mutate)
+    private void OnDrawGizmos()
     {
-        T accum = seed;
-        while (true)
-        {
-            yield return accum;
-            accum = mutate(accum);
-        }
-    }
-    #endregion
+        if (cellWidth <= 0f || cellHeight <= 0f)
+            return;
 
-    #region GRAPHIC REPRESENTATION
+        for (int row = 0; row <= height; row++)
+        {
+            float worldZ = z + row * cellHeight;
+            Gizmos.DrawLine(new Vector3(x, 0, worldZ), new Vector3(x + width * cellWidth, 0, worldZ));
+        }
+        for (int col = 0; col <= width; col++)
+        {
+            float worldX = x + col * cellWidth;
+            Gizmos.DrawLine(new Vector3(worldX, 0, z), new Vector3(worldX, 0, z + height * cellHeight));
+        }
+
+        ResizeTerrain();
+        for (int row = 0; row < height; row++)
+            for (int col = 0; col < width; col++)
+            {
+                Gizmos.color = GetCellType(col, row) == CellType.Water
+                    ? new Color(0.1f, 0.45f, 1f, 0.35f)
+                    : new Color(0.45f, 0.25f, 0.1f, 0.25f);
+                Gizmos.DrawCube(GetCellCenter(col, row, 0.05f),
+                    new Vector3(cellWidth * 0.9f, 0.02f, cellHeight * 0.9f));
+            }
+
+        if (buckets == null || AreGizmosShutDown)
+            return;
+
+        foreach (var cell in buckets)
+            foreach (var entity in cell)
+                foreach (var neighbour in cell.Where(other => other != entity))
+                    Gizmos.DrawLine(entity.transform.position, neighbour.transform.position);
+    }
+
     public bool AreGizmosShutDown;
     public bool activatedGrid;
     public bool showLogs = true;
-    private void OnDrawGizmos()
-    {
-        var rows = Generate(z, curr => curr + cellHeight)
-                .Select(row => Tuple.Create(new Vector3(x, 0, row),
-                                            new Vector3(x + cellWidth * width, 0, row)));
-
-        var cols = Generate(x, curr => curr + cellWidth)
-                   .Select(col => Tuple.Create(new Vector3(col, 0, z), new Vector3(col, 0, z + cellHeight * height)));
-
-        var allLines = rows.Take(width + 1).Concat(cols.Take(height + 1));
-
-        foreach (var elem in allLines)
-        {
-            Gizmos.DrawLine(elem.Item1, elem.Item2);
-        }
-
-        EnsureCellTypes();
-
-        for (int row = 0; row < height; row++)
-        {
-            for (int column = 0; column < width; column++)
-            {
-                var center = new Vector3(
-                    x + (column + 0.5f) * cellWidth,
-                    0.05f,
-                    z + (row + 0.5f) * cellHeight);
-
-                var size = new Vector3(cellWidth * 0.9f, 0.02f, cellHeight * 0.9f);
-
-                Gizmos.color = GetCellType(column, row) == GridCellType.Water
-                    ? new Color(0.1f, 0.45f, 1f, 0.35f)
-                    : new Color(0.45f, 0.25f, 0.1f, 0.25f);
-
-                Gizmos.DrawCube(center, size);
-            }
-        }
-
-        if (buckets == null || AreGizmosShutDown) return;
-
-        var originalCol = GUI.color;
-        GUI.color = Color.red;
-        if (!activatedGrid)
-        {
-            IEnumerable<GridEntity> allElems = Enumerable.Empty<GridEntity>();
-            foreach (var elem in buckets)
-                allElems = allElems.Concat(elem);
-
-            int connections = 0;
-            foreach (var ent in allElems)
-            {
-                foreach (var neighbour in allElems.Where(x => x != ent))
-                {
-                    Gizmos.DrawLine(ent.transform.position, neighbour.transform.position);
-                    connections++;
-                }
-                if (showLogs)
-                    Debug.Log("tengo " + connections + " conexiones por individuo");
-                connections = 0;
-            }
-        }
-        else
-        {
-            int connections = 0;
-            foreach (var elem in buckets)
-            {
-                foreach (var ent in elem)
-                {
-                    foreach (var n in elem.Where(x => x != ent))
-                    {
-                        Gizmos.DrawLine(ent.transform.position, n.transform.position);
-                        connections++;
-                    }
-                    if (showLogs)
-                        Debug.Log("tengo " + connections + " conexiones por individuo");
-                    connections = 0;
-                }
-            }
-        }
-
-        GUI.color = originalCol;
-        showLogs = false;
-    }
-    #endregion
 }
