@@ -18,7 +18,7 @@ public class GridEntity : MonoBehaviour
     {
         if (_rend != null)
             _rend.material.color = onGrid ? Color.red : Color.grey;
-
+        
         transform.position += velocity * Time.deltaTime;
         OnMove(this);
     }
